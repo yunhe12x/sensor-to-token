@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Haokun 的高性能系统作品集。从 FPGA 流水线、SoC 互联与 NCCL 通信语义，到 NVIDIA Thor 上的具身推理首 Token。">
+  <meta name="theme-color" content="#101212">
+  <meta property="og:title" content="From Sensor to First Token · Haokun">
+  <meta property="og:description" content="FPGA、SoC 互联、NCCL 与 NVIDIA Thor 的软硬件协同案例。">
+  <meta property="og:type" content="website">
+  <title>From Sensor to First Token · Haokun</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;750;800&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="systems.css">
+  <link rel="stylesheet" href="benchmark.css">
+  <link rel="stylesheet" href="labs.css">
+  <script src="systems.js" defer></script>
+  <script src="benchmark.js" defer></script>
+  <script src="lab.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#main" aria-label="Haokun Systems 返回顶部">
+        <span class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5zM10 7.5h4m-6.5 2.5v4m9-4v4M10 16.5h4" stroke="currentColor" stroke-width="1.35"/></svg>
+        </span>
+        <span>HAOKUN<span class="brand-divider">/</span><span class="brand-specialty">SYSTEMS</span></span>
+      </a>
+      <nav class="top-nav" aria-label="本页导航">
+        <a href="#architecture">架构</a>
+        <a href="#performance">性能</a>
+        <a href="#lab">实验台</a>
+        <a href="#notes">笔记</a>
+      </nav>
+      <div class="top-actions">
+        <button class="icon-button" id="theme" type="button" aria-label="使用浅色主题" title="切换主题">
+          <svg class="sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/></svg>
+          <svg class="moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M20.5 15.2A8.8 8.8 0 0 1 8.8 3.5a8.8 8.8 0 1 0 11.7 11.7Z"/></svg>
+        </button>
+        <a class="github-link" href="https://github.com/yunhe12x" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero shell" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="kicker hero-kicker"><i aria-hidden="true"></i> SYSTEMS ENGINEERING PORTFOLIO</p>
+        <h1 id="hero-title" lang="en">From Sensor<br>to <em>First Token.</em></h1>
+        <p class="hero-description">为实时具身推理重写传感器数据路径。从 FPGA 在途计算、SoC 互联与 NCCL 通信语义，到 NVIDIA Thor 上的零拷贝交付与首 Token。</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#architecture">查看架构案例 <span aria-hidden="true">↘</span></a>
+          <a class="button button-secondary" href="#lab">打开实验台 <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+
+      <figure class="hero-figure">
+        <div class="figure-title mono"><span><i aria-hidden="true"></i> FPGA → NVIDIA THOR</span><span>CONCEPT RENDER</span></div>
+        <img src="compute-module.webp" alt="黑色电路板上的异构计算模组概念渲染，芯片封装抬起，一条绿色线路标出数据路径" width="1200" height="900" fetchpriority="high">
+        <figcaption class="figure-path mono"><span>SENSOR</span><span class="path-line" aria-hidden="true"></span><span>FPGA</span><span class="path-line" aria-hidden="true"></span><span>THOR</span><span class="path-line" aria-hidden="true"></span><span>TTFT</span></figcaption>
+      </figure>
+
+      <dl class="metrics">
+        <div><dt>端到端首 Token 延迟</dt><dd class="metric-number"><span aria-label="约降低百分之四十">≈−40%</span></dd><dd class="metric-caption">相较项目采用的原厂直通基线</dd></div>
+        <div><dt>FPGA 流式流水线</dt><dd>In-flight</dd><dd class="metric-caption">传输途中完成信号转换</dd></div>
+        <div><dt>异构数据面</dt><dd>Zero-copy</dd><dd class="metric-caption">直连 Thor 底层运行时</dd></div>
+        <div><dt>SoC 片内通信架构</dt><dd>Patent pending</dd><dd class="metric-caption">专利已申请</dd></div>
+      </dl>
+    </section>
+
+    <section class="section shell" id="architecture" aria-labelledby="arch-title">
+      <header class="section-heading">
+        <div>
+          <p class="kicker">ARCHITECTURE CASE STUDY</p>
+          <h2 id="arch-title">把计算移到数据经过的地方。</h2>
+        </div>
+        <p>沿着首帧的关键路径下钻。原厂直通缓解了 Host 搬运，但 GPU 侧仍有预处理与队列等待。把能流式执行的工作前移到 FPGA，保留面向推理的直接交付。</p>
+      </header>
+
+      <div class="panel arch-panel">
+        <div class="panel-heading">
+          <div><h3>传感器到首 Token 的数据路径</h3><p>选择任一阶段查看处理内容与交付边界。</p></div>
+          <span class="panel-tag mono">DATA PATH</span>
+        </div>
+        <div class="arch-paths" id="arch-paths">
+          <div class="arch-row reference" role="group" aria-label="原厂直通基线">
+            <p class="arch-row-label mono"><i aria-hidden="true"></i> REFERENCE <span>原厂直通基线</span></p>
+            <div class="arch-nodes">
+              <button type="button" aria-pressed="false" data-stage="reference-capture"><span>01</span><b>Sensor</b><small>采集与封包</small></button>
+              <button type="button" aria-pressed="false" data-stage="passthrough"><span>02</span><b>FPGA</b><small>信号透传</small></button>
+              <button type="button" aria-pressed="false" data-stage="reference-memory"><span>03</span><b>Direct write</b><small>设备可访问内存</small></button>
+              <button type="button" aria-pressed="false" data-stage="preprocess" class="bottleneck"><span>04</span><b>GPU preprocess</b><small>排队与格式转换</small></button>
+              <button type="button" aria-pressed="false" data-stage="reference-model"><span>05</span><b>Vision / Prefill</b><small>推理首 Token</small></button>
+            </div>
+          </div>
+          <div class="arch-row optimized" role="group" aria-label="自研在途处理方案">
+            <p class="arch-row-label mono"><i aria-hidden="true"></i> CO-DESIGN <span>自研在途处理方案</span></p>
+            <div class="arch-nodes">
+              <button type="button" aria-pressed="false" data-stage="capture"><span>01</span><b>Sensor</b><small>连续样本</small></button>
+              <button type="button" aria-pressed="true" data-stage="stream" class="in-flight"><span>02</span><b>FPGA streaming</b><small>在途信号转换</small></button>
+              <button type="button" aria-pressed="false" data-stage="interconnect"><span>03</span><b>SoC interconnect</b><small>DMA 与缓冲管理</small></button>
+              <button type="button" aria-pressed="false" data-stage="runtime"><span>04</span><b>Thor runtime</b><small>零拷贝与事件交付</small></button>
+              <button type="button" aria-pressed="false" data-stage="model"><span>05</span><b>Vision / Prefill</b><small>更早进入推理</small></button>
+            </div>
+          </div>
+        </div>
+        <div class="arch-inspector" id="arch-inspector" aria-live="polite">
+          <div><span class="mono inspector-key" id="arch-key">CO-DESIGN / 02</span><h4 id="arch-name">流式信号转换</h4></div>
+          <p id="arch-description">用行缓冲保留有限的空间窗口，把格式转换和适合定长流水的算子放在封包前。连续输入时，捕获、处理与外发可以重叠。</p>
+          <div class="inspector-contract"><span class="mono">DESIGN CHECK</span><p id="arch-check">验证启动延迟、稳态 II 与阻塞后的恢复。</p></div>
+        </div>
+      </div>
+
+      <ol class="engineering-decisions" aria-label="三项架构决策">
+        <li><span class="mono">FPGA / RTL</span><h3>缩短处理链</h3><p>根据窗口大小、定点误差、BRAM 占用和持续吞吐划定卸载边界。把规则算子前移，将变化频繁的模型层留给 GPU。</p></li>
+        <li><span class="mono">NOC / DMA</span><h3>显式管理交付</h3><p>区分写完成、读者可见和槽位可复用三个时刻。用描述符、缓冲所有权和完成通知约束异构生产者与消费者。</p></li>
+        <li><span class="mono">THOR / CUDA</span><h3>减少关键路径等待</h3><p>让底层运行时交付可被下游消费的布局，为推理流建立明确的等待依赖。用跨设备时间线验证 Vision 与 Prefill 的启动点。</p></li>
+      </ol>
+    </section>
+
+    <section class="section section-banded" id="performance" aria-labelledby="performance-title">
+      <div class="shell">
+        <header class="section-heading">
+          <div>
+            <p class="kicker">LATENCY &amp; JITTER</p>
+            <h2 id="performance-title">首 Token 的时间花在哪？</h2>
+          </div>
+          <p>项目口径从传感器采集到首个 Token。原厂直通基线为 1.00×，自研路径约为 0.60×。可切换到分位数视图，观察压力模型中的长尾形状。</p>
+        </header>
+        <div class="panel benchmark-panel">
+          <div class="panel-heading"><div><h3>端到端延迟分析</h3><p>阶段配比与长尾样本用于演示测量方法。</p></div><span class="panel-tag mono">TTFT TRACE</span></div>
+          <div id="benchmark-view"><noscript><p class="fallback">项目提供的归一化 TTFT 对比为 1.00× → ≈0.60×。启用 JavaScript 可浏览示意拆解与长尾模型。</p></noscript></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section shell" id="lab" aria-labelledby="lab-title">
+      <header class="section-heading">
+        <div>
+          <p class="kicker">INTERACTIVE LAB</p>
+          <h2 id="lab-title">逐步执行底层机制。</h2>
+        </div>
+        <p>跟踪 collective 中每个分块的归属，再切到 RTL 侧观察背压如何逐级传播。两个可执行模型都在浏览器中运行。</p>
+      </header>
+      <div class="panel lab-panel">
+        <div class="panel-heading lab-heading">
+          <div><h3>通信与流式处理实验台</h3><p>独立教学模型 · 使用示例输入</p></div>
+          <div class="panel-switch" role="group" aria-label="选择实验">
+            <button type="button" id="lab-nccl" aria-pressed="true" aria-controls="lab-content">NCCL Ring</button>
+            <button type="button" id="lab-fpga" aria-pressed="false" aria-controls="lab-content">FPGA Stream</button>
+          </div>
+        </div>
+        <div id="lab-content"><noscript><p class="fallback">启用 JavaScript 后可逐步执行 Ring AllReduce 与 FPGA 背压模型。</p></noscript></div>
+      </div>
+    </section>
+
+    <section class="section shell" id="stack" aria-labelledby="stack-title">
+      <header class="section-heading">
+        <div>
+          <p class="kicker">SYSTEM STACK</p>
+          <h2 id="stack-title">贯穿五层的工程问题。</h2>
+        </div>
+        <p>每一层都有可检查的交付目标，从一拍能过多少样本，到并发负载下什么时候能交付结果。</p>
+      </header>
+      <div class="stack-grid" role="list">
+        <article role="listitem"><span class="level mono">L05</span><h3>具身实时系统</h3><p>多传感器时序 · 控制周期</p><p>给感知结果标注年龄，验证并发推理时对控制截止期的影响。</p></article>
+        <article role="listitem"><span class="level mono">L04</span><h3>推理与性能工程</h3><p>Vision · Prefill · P99</p><p>拆开等待、执行和同步，按负载报告首 Token 与尾部延迟。</p></article>
+        <article role="listitem"><span class="level mono">L03</span><h3>驱动与运行时</h3><p>Thor · CUDA Stream</p><p>定义底层接口的布局、可见性与缓冲生命周期。</p></article>
+        <article role="listitem"><span class="level mono">L02</span><h3>互联与通信</h3><p>NoC · DMA · NCCL</p><p>建模带宽与拓扑，区分设备 DMA 交付与多 Rank 集合通信。</p></article>
+        <article role="listitem"><span class="level mono">L01</span><h3>硬件逻辑</h3><p>FPGA · RTL · Line buffer</p><p>用有限片上存储实现流式信号处理，检验背压、时序和启动成本。</p></article>
+      </div>
+    </section>
+
+    <section class="section section-banded" id="notes" aria-labelledby="notes-title">
+      <div class="shell">
+        <header class="section-heading">
+          <div><p class="kicker">ENGINEERING NOTES</p><h2 id="notes-title">沿着关键路径深挖。</h2></div>
+          <p>从如何测量开始，展开数据所有权、软硬件分工与集合通信的设计细节。</p>
+        </header>
+        <div class="note-list">
+          <details class="note-item">
+            <summary><span class="note-topic">PROFILING</span><strong>把传感器到首 Token 的事件放进同一条时间轴</strong></summary>
+            <div class="note-body">
+              <p>给每帧贯穿同一个 trace ID，标记采集、FPGA 输出、DMA 完成、GPU 可读、Vision、Prefill 和首 Token 交付。用成对时间戳拟合时钟偏移与漂移 <code>t_ref = a·t_device + b</code>，记录对齐误差，并沿依赖关系分离排队、执行和资源争用。重叠区间只在关键路径上计一次。</p>
+              <p>基线和改版使用相同输入回放、模型、功耗模式和并发负载，分别记录预热与稳态数据。报告样本量、P50/P99/P99.9、超时和丢帧率。统计各帧的端到端样本，单阶段分位数不能直接加总，观测分位数也无法给出最坏情况上界。</p>
+            </div>
+          </details>
+          <details class="note-item">
+            <summary><span class="note-topic">MEMORY ORDERING</span><strong>零拷贝数据面上的缓冲区所有权</strong></summary>
+            <div class="note-body">
+              <p>协议把布局、步幅、对齐和版本写进描述符，并为每个槽位维护序号。槽位从空闲转为 DMA 写入，再经完成通知和平台定义的可见性同步交给消费者。GPU 发出消费完成信号后，生产者才能复用该槽位。序号能识别迟到的完成通知和环回后的旧描述符。</p>
+              <p>检查外部写入可见性、队列满时的背压策略和复位时的在途回收。在 GPUDirect RDMA 场景中，CUDA 排序要通过文档规定的同步或工作提交接口建立。<a href="https://docs.nvidia.com/cuda/gpudirect-rdma/index.html#synchronization-and-memory-ordering">NVIDIA 内存顺序文档</a></p>
+            </div>
+          </details>
+          <details class="note-item">
+            <summary><span class="note-topic">FPGA STREAMING</span><strong>决定哪些算子值得移到 FPGA</strong></summary>
+            <div class="note-body">
+              <p>优先处理规则的逐像素转换、局部邻域处理与张量打包，用行缓存复用邻域数据。按并行 lane 数 <code>p</code>、时钟 <code>f</code> 和起始间隔 <code>II</code> 估算理想吞吐 <code>p·f/II</code>，再以实际输入时序检查 FIFO 高水位、下游停顿和填充延迟。在 GPU 上保留模型相关、更新频繁的算子。</p>
+              <p>用 <code>Δbytes/frame × frames/s</code> 估算省下的内存流量，再结合共享内存控制器的计数器和关键路径验证收益。评审同时检查 LUT/DSP/BRAM、时钟收敛、量化误差、峰值输入和功耗。</p>
+            </div>
+          </details>
+          <details class="note-item">
+            <summary><span class="note-topic">NCCL &amp; SOC</span><strong>分离集合通信语义与片内数据交付</strong></summary>
+            <div class="note-body">
+              <p>NCCL 的 AllReduce 向各 rank 交付同一归约结果，可用 ReduceScatter 和 AllGather 分解。参与方约定调用顺序、元素数和类型。CUDA Stream 上的操作异步执行，后继工作可通过流内顺序或跨流事件建立依赖。<a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/collectives.html">NCCL 集合通信</a> · <a href="https://docs.nvidia.com/deeplearning/nccl/user-guide/docs/usage/streams.html">CUDA Stream 语义</a></p>
+              <p>传感器到 SoC 的交付以 DMA 队列、缓冲区所有权和完成通知为接口，按链路和负载设计流控。若多个 GPU 需要共同归约，以理想环形 AllReduce 做带宽估算。<code>p</code> 个 rank 各处理 <code>S</code> 字节，每个 rank 发送 <code>2(p−1)S/p</code> 字节。小消息通常对每步的固定开销更敏感，大消息更依赖有效带宽。结合实际拓扑、消息大小和并发计算，验证运行时选出的方案及其 P99。</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section shell work-section" id="work" aria-labelledby="work-title">
+      <header class="section-heading">
+        <div><p class="kicker">RELATED WORK</p><h2 id="work-title">代码与工程记录。</h2></div>
+        <p>更多可查看实现的推理系统、训练基础设施与具身仿真项目。</p>
+      </header>
+      <div class="work-grid">
+        <a class="project-link" href="https://github.com/yunhe12x/wavefill" target="_blank" rel="noopener">
+          <span class="mono">C++ / CUDA <i aria-hidden="true">↗</i></span><h3>Wavefill</h3><p>长上下文 Prefill 加速。查看 split-KV attention、NVFP4 GEMV 与微基准。</p>
+        </a>
+        <a class="project-link" href="https://github.com/yunhe12x/training-systems-fieldnotes" target="_blank" rel="noopener">
+          <span class="mono">DISTRIBUTED SYSTEMS <i aria-hidden="true">↗</i></span><h3>Training Systems Fieldnotes</h3><p>从并行切分、集合通信到训练吞吐的系统级工程笔记。</p>
+        </a>
+        <a class="project-link" href="https://yunhe12x.github.io/haokun12x.github.io/factory/">
+          <span class="mono">EMBODIED SYSTEMS <i aria-hidden="true">↗</i></span><h3>Embodied Assembly Floor</h3><p>多产线离散事件仿真。通过 WIP、节拍与故障参数观察系统瓶颈。</p>
+        </a>
+      </div>
+      <div class="patent"><div><span class="mono">PATENT PENDING</span><h3>面向具身实时场景的 SoC 通信与异构兼容架构</h3></div><p>专利已申请。案例采用公开粒度的架构示意和归一化项目结果。</p></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <a class="brand footer-brand" href="#main">HAOKUN <span class="brand-divider">/</span> <span class="brand-specialty">SYSTEMS</span></a>
+      <nav aria-label="页脚链接"><a href="https://yunhe12x.github.io/haokun12x.github.io/">个人主页</a><a href="https://github.com/yunhe12x" target="_blank" rel="noopener">GitHub ↗</a><a href="#main">返回顶部 ↑</a></nav>
+    </div>
+  </footer>
+</body>
+</html>
