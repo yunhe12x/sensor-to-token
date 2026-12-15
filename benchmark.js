@@ -77,7 +77,16 @@
         ).join("")}
       </div>
       <div class="bench-detail" aria-live="polite" aria-atomic="true"></div>
-      <p class="bench-disclosure">总量来自项目摘要，按原厂方案归一化。各阶段用示例值说明关键路径，阶段耗时及重叠关系以同步后的采集轨迹为准。</p>
+      <p class="bench-disclosure">总量来自项目摘要，以原厂方案归一化。各段是分配给关键路径的示例值，重叠时间只计一次。实际阶段耗时与交叠关系需用同步后的轨迹核对。</p>
+      <div class="resource-gate">
+        <h4>反例　如果编码器仍在处理上一帧呢？</h4>
+        <p>沿用上图分段。假设输入预处理可独立进行，视觉编码器串行接收。用 100 个时间单位表示原厂路径无额外排队时的总耗时，单位与毫秒无关。</p>
+        <label for="available">编码器空闲时刻 <output id="gate-time" for="available"></output></label>
+        <input type="range" min="0" max="100" step="1" id="available" value="55">
+        <div class="gate-key"><span>输入准备</span><span>排队</span><span>视觉与首 token</span></div>
+        <div id="gate-bars"></div>
+        <p id="gate-reason" aria-live="polite"></p>
+      </div>
     </section>`;
   }
 
@@ -103,8 +112,8 @@
     return [exampleA, exampleB].map(samples => samples.sort((left, right) => left - right));
   }
 
+  const [exampleA, exampleB] = tailSamples();
   function tailView() {
-    const [exampleA, exampleB] = tailSamples();
     const rows = quantiles.map(quantile => {
       const rank = Math.ceil(sampleCount * quantile) - 1;
       const a = exampleA[rank];
@@ -130,7 +139,13 @@
         </div>
         ${rows}
       </div>
-      <p class="bench-disclosure">每组 20,000 个合成样本，随机数种子 41027，按最近秩法计算分位数。模型给两组注入不同幅度与频率的排队尖峰，用于演示 P99.9 对极少数慢样本的敏感度。图上数值仅来自模拟。</p>
+      <div class="bench-detail"><div><b>合成数据 · 超期比例</b><span>独立教学样本</span></div>
+        <div class="tail-budget"><label for="deadline">截止预算 <output for="deadline" id="budget"></output></label>
+          <input id="deadline" type="range" min="45" max="155" step="1" value="100">
+          <p id="late-count" aria-live="polite"></p>
+        </div>
+      </div>
+      <p class="bench-disclosure">每组 20,000 个合成样本，随机数种子 41027，按最近秩法计算分位数。模型给两组注入不同幅度与频率的排队尖峰，用于演示 P99.9 对极少数慢样本的敏感度。此处的预算和分布独立于项目实测。</p>
     </section>`;
   }
 
@@ -150,6 +165,45 @@
     detail.innerHTML = `<div><b>${label}</b><span>${format(reference / 100)} → ${format(custom / 100)}</span></div><p>${explanation}</p>`;
   }
   selectStage(4);
+
+  const available = document.getElementById('available');
+  function drawGate() {
+    const ready = available.valueAsNumber;
+    document.getElementById('gate-time').textContent = 't = ' + ready;
+    const paths = ['reference', 'custom'].map(key => {
+      const input = stages.slice(0, -1).reduce((sum, stage) => sum + stage[key], 0);
+      const wait = Math.max(0, ready - input);
+      const model = stages.at(-1)[key];
+      return { input, wait, model, total: input + wait + model };
+    });
+    const [ref, alt] = paths;
+    document.getElementById('gate-bars').innerHTML = paths.map(({input,wait,model,total}, index) =>
+      `<div class="gate-row"><span>${index === 0 ? '原厂' : '在途'}</span>
+        <div class="gate-track" role="img" aria-label="输入 ${input}，排队 ${wait}，推理 ${model}">
+          ${[input,wait,model].map(n => `<i style="width:${percentage(n,125)}"></i>`).join('')}
+        </div><b>${total}</b></div>`).join('');
+    const message = ready <= alt.input ? '两条路径都能在输入准备好时启动编码器。' :
+      ready < ref.input ? '输入提前了 ' + (ref.input - alt.input) + ' 个单位，其中 ' + alt.wait + ' 个单位被排队抵消。' :
+      '两条路径都在等编码器，提前交付输入无法再缩短这一帧。';
+    document.getElementById('gate-reason').textContent =
+      '在途方案耗时 max(' + alt.input + ', ' + ready + ') + ' + alt.model + ' = ' + alt.total +
+      '，比原厂少 ' + (ref.total - alt.total) + ' 个单位。' + message;
+  }
+  available.addEventListener('input', drawGate);
+  drawGate();
+
+  const deadline = document.getElementById('deadline');
+  function countLate() {
+    const budget = deadline.valueAsNumber / 100;
+    document.getElementById('budget').textContent = format(budget);
+    deadline.setAttribute('aria-valuetext',format(budget));
+    document.getElementById('late-count').textContent = [exampleA, exampleB].map((samples, i) => {
+      const count = samples.filter(value => value > budget).length;
+      return '示例 ' + (i ? 'B' : 'A') + ' 有 ' + count + ' / ' + sampleCount + ' 次超期（' + (100 * count / sampleCount).toFixed(2) + '%）';
+    }).join('。') + '。超期数按未舍入的单帧耗时严格大于预算统计。';
+  }
+  deadline.addEventListener('input', countLate);
+  countLate();
 
   root.addEventListener("click", event => {
     const stage = event.target.closest("[data-stage]");

@@ -21,12 +21,16 @@
     activeMode = mode;
     ncclButton.setAttribute('aria-pressed', String(mode === 'nccl'));
     fpgaButton.setAttribute('aria-pressed', String(mode === 'fpga'));
+    document.getElementById('lab-title').textContent = mode === 'fpga'
+      ? '下游暂停时，哪一拍会停？'
+      : '多卡汇总时，谁在等待谁的数据？';
     if (mode === 'nccl') mountRing();
     else mountPipeline();
   }
 
   function mountRing() {
     panel.innerHTML = `
+      <p class="lab-brief">独立训练场景 · 假设四张卡分别统计四种物体的识别次数，每张卡都需要全局总数。推进三轮，先找出哪个 rank 拿到了分片 A 的总数，再推进三轮，检查所有 rank 的结果是否一致。</p>
       <div class="lab-instrument">
         <div class="lab-display">
           <div class="lab-label"><span>RING ALLREDUCE</span><span>4 RANKS · SUM</span></div>
@@ -121,6 +125,7 @@
 
   function mountPipeline() {
     panel.innerHTML = `
+      <p class="lab-brief">端侧场景示例 · DMA 暂时没有空槽。关闭下游接收，推进三拍，检查第一个样本是否停在 Pack。恢复接收后，六个样本应按原顺序交付。此例假设数据源能暂停，连续曝光的相机还需独立的入口缓冲或丢帧策略。</p>
       <div class="lab-instrument">
         <div class="lab-display">
           <div class="lab-label"><span>ELASTIC PIPELINE</span><span>3 STAGES · 1 SLOT EACH</span></div>
