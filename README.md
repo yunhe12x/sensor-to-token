@@ -2,7 +2,7 @@
 
 面向 NVIDIA Thor 的具身端侧推理项目。相较于 FPGA 信号透传后由 GPU 做预处理的参考配置，改进路径将部分转换前移到 FPGA，结合 SoC 数据交付与零拷贝运行时缩短采集至首个 token 的等待时间。
 
-[项目页](https://yunhe12x.github.io/sensor-to-token/) · [高性能推理专题](https://yunhe12x.github.io/haokun12x.github.io/systems/inference/#sensor)
+[项目页](https://yunhe12x.github.io/sensor-to-token/) · [高性能推理专题](https://yunhe12x.github.io/systems/inference/#sensor)
 
 | 入口 | 工程问题 |
 |---|---|
